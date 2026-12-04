@@ -1,0 +1,45 @@
+name: Build en deploy naar AKS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  ACR: fitnetacrirem97.azurecr.io
+  IMAGE: fitnet-web
+
+jobs:
+  build-en-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Inloggen bij Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.ACR }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Docker-image bouwen en pushen
+        run: |
+          docker build -t $ACR/$IMAGE:${{ github.sha }} .
+          docker push $ACR/$IMAGE:${{ github.sha }}
+
+      - name: Verbinding met AKS instellen
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s\n' "$KUBE_CONFIG" > ~/.kube/config
+          kubectl get nodes
+
+      - name: Deployen naar AKS
+        run: |
+          sed -i "s|IMAGE_PLACEHOLDER|$ACR/$IMAGE:${{ github.sha }}|" k8s/deployment.yaml
+          sed -i "s|VERSIE_PLACEHOLDER|${{ github.sha }}|" k8s/deployment.yaml
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/fitnet-web --timeout=180s
+          kubectl get pods,svc -o wide

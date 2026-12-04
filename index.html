@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Fitnet</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fdf2f7; margin: 0; }
+    header { background: #c0507a; color: white; padding: 24px; }
+    main { max-width: 720px; margin: 24px auto; background: white; padding: 24px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    .info { margin-top: 24px; font-size: 13px; color: #555; background: #f6f6f6; padding: 12px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header><h1>{{ welkom }}</h1></header>
+  <main>
+    <h2>Lesrooster vandaag</h2>
+    <table>
+      <tr><th>Tijd</th><th>Les</th><th>Trainer</th></tr>
+      {% for l in lessen %}
+      <tr><td>{{ l.tijd }}</td><td>{{ l.les }}</td><td>{{ l.trainer }}</td></tr>
+      {% endfor %}
+    </table>
+    <div class="info">
+      Draait in Kubernetes (AKS) op pod: <b>{{ pod }}</b><br>
+      Versie (commit): <b>{{ versie }}</b><br>
+      Opgevraagd op: {{ tijd }}
+    </div>
+  </main>
+</body>
+</html>
