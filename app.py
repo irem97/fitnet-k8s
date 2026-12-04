@@ -6,7 +6,7 @@ from flask import Flask, render_template
 app = Flask(__name__)
 
 # Deze tekst pas je aan om de CI/CD-pipeline te testen
-WELKOMSTTEKST = "Welkom bij Fitnet – sportschool Menno"
+WELKOMSTTEKST = "Welkom bij Fitnet – nu automatisch bijgewerkt via CI/CD"
 
 LESSEN = [
     {"tijd": "07:00", "les": "Bootcamp", "trainer": "Menno"},
